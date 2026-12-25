@@ -184,8 +184,9 @@ export function buildCoachBrief(
 
   if (topOppSniper && topOppSniper.opKills >= 4) {
     const prefSide = topOppSniper.defOpKills >= topOppSniper.atkOpKills ? "Defense" : "Attack";
+    const defRatio = pct(topOppSniper.defOpKills, topOppSniper.defOpKills + topOppSniper.atkOpKills);
     directives.push(
-      `OPERATOR DENIAL — ${topOppSniper.player} leads ${opponent.team} with ${topOppSniper.opKills} Operator kills (${topOppSniper.opFirstKills} opening picks, ${prefSide}-skewed ${topOppSniper.defOpKills} DEF / ${topOppSniper.atkOpKills} ATK). Reserve early recon/flash utility to jump-spot or smoke off ${topOppSniper.player}'s primary sightlines on ${capitalizeMap(map)}.`
+      `OPERATOR DENIAL — ${topOppSniper.player} leads ${opponent.team} with ${topOppSniper.opKills} Operator kills (${prefSide}-skewed: ${defRatio}% DEF, ${topOppSniper.defOpKills} DEF / ${topOppSniper.atkOpKills} ATK; +${topOppSniper.outlawKills} Outlaw). Reserve early recon/flash utility to jump-spot or smoke off ${topOppSniper.player}'s primary sightlines on ${capitalizeMap(map)}.`
     );
   } else {
     directives.push(

@@ -63,7 +63,7 @@ function escapeHtml(s: string): string {
 
 function initControls(): void {
   const teamOpts = snapshot.teams
-    .map((t) => `<option value="${escapeHtml(t.team)}">${escapeHtml(t.team)} (${t.circuit} · ${t.mapsPlayed} maps)</option>`)
+    .map((t) => `<option value="${escapeHtml(t.team)}">${escapeHtml(t.team)} (${t.mapsPlayed}m)</option>`)
     .join("");
   allySelect.innerHTML = teamOpts;
   oppSelect.innerHTML = teamOpts;
@@ -236,7 +236,7 @@ function renderSnipers(): void {
           <td><strong>${escapeHtml(s.player)}</strong></td>
           <td>${escapeHtml(s.team)}</td>
           <td><strong>${s.opKills}</strong></td>
-          <td>${s.opFirstKills}</td>
+          <td>${s.outlawKills} / ${s.marshalKills}</td>
           <td>
             <span class="split-bar"><span class="split-def" style="width:${defPct}%"></span><span class="split-atk" style="width:${100 - defPct}%"></span></span>
             <span>${s.defOpKills}D / ${s.atkOpKills}A</span>
@@ -356,10 +356,12 @@ canvas.addEventListener("pointermove", (e) => {
   const dpr = canvas.width / Math.max(1, rect.width);
   const px = (e.clientX - rect.left) * dpr;
   const py = (e.clientY - rect.top) * dpr;
-  const pad = 34;
-  const boardSize = Math.min(canvas.width, canvas.height) - pad * 2;
+  const topPad = 64;
+  const sidePad = 24;
+  const bottomPad = 26;
+  const boardSize = Math.min(canvas.width - sidePad * 2, canvas.height - topPad - bottomPad);
   const ox = (canvas.width - boardSize) / 2;
-  const oy = (canvas.height - boardSize) / 2;
+  const oy = topPad + (canvas.height - topPad - bottomPad - boardSize) / 2;
   const cell = boardSize / snapshot.meta.gridBins;
   const bx = Math.floor((px - ox) / cell);
   const by = snapshot.meta.gridBins - 1 - Math.floor((py - oy) / cell);

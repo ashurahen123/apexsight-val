@@ -45,10 +45,12 @@ export function renderTacticalMap(
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
-  const pad = 34;
-  const boardSize = Math.min(w, h) - pad * 2;
+  const topPad = 64;
+  const sidePad = 24;
+  const bottomPad = 26;
+  const boardSize = Math.min(w - sidePad * 2, h - topPad - bottomPad);
   const ox = (w - boardSize) / 2;
-  const oy = (h - boardSize) / 2;
+  const oy = topPad + (h - topPad - bottomPad - boardSize) / 2;
   const cell = boardSize / gridBins;
 
   const toPx = (bx: number, by: number): [number, number] => [
@@ -91,13 +93,14 @@ export function renderTacticalMap(
   }
   ctx.setLineDash([]);
 
-  // Sector labels
+  // Sector labels (Haven & Lotus are 3-site maps!)
+  const isThreeSite = mapMeta?.map === "haven" || mapMeta?.map === "lotus";
   ctx.font = "700 11px system-ui, sans-serif";
-  ctx.fillStyle = "rgba(148, 163, 184, 0.55)";
+  ctx.fillStyle = "rgba(148, 163, 184, 0.72)";
   ctx.textAlign = "center";
   ctx.fillText("WEST WING / SITE A", ox + boardSize * 0.17, oy + 16);
-  ctx.fillText("MID CONTROL", ox + boardSize * 0.5, oy + 16);
-  ctx.fillText("EAST WING / SITE B", ox + boardSize * 0.83, oy + 16);
+  ctx.fillText(isThreeSite ? "CENTER / SITE B" : "MID CONTROL", ox + boardSize * 0.5, oy + 16);
+  ctx.fillText(isThreeSite ? "EAST WING / SITE C" : "EAST WING / SITE B", ox + boardSize * 0.83, oy + 16);
 
   // 1. Physics-Projected Utility Landing Heatmap
   if (layers.utilHeatmap) {
@@ -135,6 +138,7 @@ export function renderTacticalMap(
         : bucket.utilVectors.filter((v) => v.role === layers.roleFilter);
     const maxV = Math.max(1, ...vecs.map((v) => v.count));
 
+    const placedLabels: { x: number; y: number }[] = [];
     for (const v of vecs.slice(0, 14)) {
       const [x1, y1] = toPx(v.cx, v.cy);
       const [x2, y2] = toPx(v.lx, v.ly);
@@ -170,12 +174,28 @@ export function renderTacticalMap(
       ctx.closePath();
       ctx.fill();
 
-      // Label top 5 strongest throws
-      if (v.count >= maxV * 0.55) {
-        ctx.font = "700 10px system-ui, sans-serif";
-        ctx.fillStyle = "#F8FAFC";
-        ctx.textAlign = "center";
-        ctx.fillText(`${v.ability} (${v.count})`, x2, y2 - 8);
+      // Collision-free pill labels for top throws
+      if (v.count >= maxV * 0.48 && placedLabels.length < 5) {
+        const lx = Math.max(ox + 54, Math.min(ox + boardSize - 54, x2));
+        const ly = Math.max(oy + 30, Math.min(oy + boardSize - 14, y2 - 12));
+        const collides = placedLabels.some((p) => Math.abs(p.x - lx) < 92 && Math.abs(p.y - ly) < 22);
+        if (!collides) {
+          placedLabels.push({ x: lx, y: ly });
+          const txt = `${v.ability} (${v.count})`;
+          ctx.font = "700 10.5px system-ui, sans-serif";
+          const tw = ctx.measureText(txt).width + 12;
+          ctx.globalAlpha = 0.92;
+          ctx.fillStyle = "rgba(3, 12, 27, 0.88)";
+          ctx.strokeStyle = palette.stroke;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(lx - tw / 2, ly - 11, tw, 17, 5);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#F8FAFC";
+          ctx.textAlign = "center";
+          ctx.fillText(txt, lx, ly + 1);
+        }
       }
       ctx.restore();
     }
@@ -255,28 +275,35 @@ export function renderTacticalMap(
     ctx.strokeRect(hx, hy, cell, cell);
   }
 
-  // Top-left Map + Bounds HUD Stamp
-  ctx.fillStyle = "rgba(3, 12, 27, 0.85)";
-  ctx.strokeStyle = "rgba(0, 174, 239, 0.45)";
+  // Top full-width HUD strip strictly ABOVE the radar frame (zero overlap!)
+  ctx.fillStyle = "rgba(3, 12, 27, 0.92)";
+  ctx.strokeStyle = "rgba(0, 174, 239, 0.4)";
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.roundRect(12, 10, 290, 44, 8);
+  ctx.roundRect(12, 8, w - 24, 44, 8);
   ctx.fill();
   ctx.stroke();
+
   ctx.fillStyle = "#00E5FF";
   ctx.font = "800 13px system-ui, sans-serif";
   ctx.textAlign = "left";
   ctx.fillText(
     `${teamLabel.toUpperCase()} · ${capitalizeMap(mapMeta?.map || "Map")} (${sideLabel.toUpperCase()})`,
-    22,
-    29
+    24,
+    27
   );
   ctx.fillStyle = "#94A3B8";
   ctx.font = "600 11px system-ui, sans-serif";
   const bText = mapMeta
     ? `GRID Bounds X[${Math.round(mapMeta.bounds.min.x)}..${Math.round(mapMeta.bounds.max.x)}] Y[${Math.round(mapMeta.bounds.min.y)}..${Math.round(mapMeta.bounds.max.y)}]`
     : "Normalized 24x24 Spatial Grid";
-  ctx.fillText(bText, 22, 46);
+  ctx.fillText(bText, 24, 43);
+
+  // Right-side compact legend inside top HUD strip
+  ctx.textAlign = "right";
+  ctx.font = "700 10.5px system-ui, sans-serif";
+  ctx.fillStyle = "#CBD5E1";
+  ctx.fillText("● Smoke  ● Flash  ● Molly  ● Recon  ━ Op Ray", w - 24, 34);
 
   ctx.restore();
 }
