@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApexSight VAL — Cloud9 VALORANT &amp; Game Changers Tactical Utility &amp; Operator Scout</title>
+  <meta property="og:title" content="ApexSight VAL — Cloud9 VALORANT 3D Utility &amp; Operator Scout">
+  <meta property="og:image" content="https://ashurahen123.github.io/apexsight-val/hero-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="description" content="Interactive 2D tactical map utility landing visualizer, 3D aim-ray ballistic projection, Operator sightline profiler, and Cloud9 coaching matchup dossier powered by official 2025-2026 GRID VALORANT & Game Changers data.">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon-CZZYMuF5.svg">
+  <script type="module" crossorigin src="./assets/index-B5dYq3KS.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-1VgtyMVg.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">AS</div>
+        <div>
+          <p class="eyebrow">SKY'S THE LIMIT 2026 · CLOUD9 × JETBRAINS · CATEGORY 1 (VALORANT &amp; GAME CHANGERS)</p>
+          <h1>ApexSight VAL <span class="sub-badge">3D UTILITY &amp; OPERATOR SCOUT</span></h1>
+        </div>
+      </div>
+
+      <div class="corpus-pills" id="corpus-pills">
+        <span class="pill">Loading official GRID telemetry…</span>
+      </div>
+    </header>
+
+    <!-- Primary Matchup & Map Control Ribbon -->
+    <section class="control-ribbon" aria-label="Scouting filters">
+      <div class="ctrl-group">
+        <label for="ally-select">OUR SQUAD</label>
+        <select id="ally-select"></select>
+      </div>
+      <div class="ctrl-group">
+        <label for="opp-select">SCOUT TARGET (OPPONENT)</label>
+        <select id="opp-select"></select>
+      </div>
+      <div class="ctrl-group">
+        <label for="map-select">MAP</label>
+        <select id="map-select"></select>
+      </div>
+      <div class="ctrl-group">
+        <label>SIDE SPLIT</label>
+        <div class="seg-btns" id="side-btns" role="group" aria-label="Side filter">
+          <button type="button" class="seg-btn is-active" data-side="all">All</button>
+          <button type="button" class="seg-btn" data-side="attacker">Attack</button>
+          <button type="button" class="seg-btn" data-side="defender">Defense</button>
+        </div>
+      </div>
+      <div class="ctrl-actions">
+        <button type="button" id="swap-c9gc-btn" class="btn-secondary">Switch to Cloud9 GC</button>
+        <button type="button" id="export-md-btn" class="btn-primary">⬇ Export Coach Dossier (.md)</button>
+      </div>
+    </section>
+
+    <main class="main-grid">
+      <!-- Left Column: Interactive 2D Tactical Map & Physics-Projected 3D Utility Radar -->
+      <section class="panel map-panel">
+        <div class="panel-head">
+          <div>
+            <h2>2D Tactical Utility Landing &amp; Operator Sightline Radar</h2>
+            <p class="panel-sub">Physics-projected 3D cast trajectories (<code>position + view + velocity</code>) &amp; Operator kill angles from official GRID feeds.</p>
+          </div>
+          <div class="role-pills" id="role-pills">
+            <button type="button" class="role-btn is-active" data-role="all">All Roles</button>
+            <button type="button" class="role-btn r-smoke" data-role="smoke">Smokes</button>
+            <button type="button" class="role-btn r-flash" data-role="flash">Flashes</button>
+            <button type="button" class="role-btn r-molly" data-role="molly">Mollies</button>
+            <button type="button" class="role-btn r-recon" data-role="recon">Recon</button>
+          </div>
+        </div>
+
+        <div class="layer-bar">
+          <label class="toggle-chip"><input id="layer-heat" type="checkbox" checked> Projected Landing Heatmap</label>
+          <label class="toggle-chip"><input id="layer-vec" type="checkbox" checked> 3D Cast → Landing Vectors</label>
+          <label class="toggle-chip"><input id="layer-op" type="checkbox" checked> 🔴 Operator Kill Sightlines</label>
+          <label class="toggle-chip"><input id="layer-duels" type="checkbox" checked> 🟢/🟡 Opening Duels (+FK / -FD)</label>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="tactical-canvas" width="760" height="620"></canvas>
+        </div>
+
+        <div id="hover-readout" class="hover-bar">
+          Hover over any tactical sector on the map to inspect projected utility clusters, Operator hold lines, and opening duels.
+        </div>
+
+        <div class="top-throws-wrap">
+          <h3>Top Projected Utility Signatures on Selected Map</h3>
+          <div id="top-throws-grid" class="throws-grid"></div>
+        </div>
+      </section>
+
+      <!-- Right Column: Coach Matchup Brief + Utility Profile + Operator Tendency Profiler -->
+      <div class="right-stack">
+        <section class="panel brief-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Head-to-Head Coaching Brief</h2>
+              <p id="brief-matchup-sub" class="panel-sub">Grounded edge summary for Cloud9 coaching staff</p>
+            </div>
+            <span id="opp-circuit-pill" class="circuit-pill">VCT Tier-1</span>
+          </div>
+
+          <div id="kpi-compare-grid" class="kpi-grid"></div>
+          <div id="utility-mix-bars" class="util-bars"></div>
+
+          <h3 class="sub-h3">Actionable Counter-Strat Directives</h3>
+          <ol id="directives-list" class="directives-list"></ol>
+        </section>
+
+        <section class="panel sniper-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Operator &amp; Sniper Tendency Profiler</h2>
+              <p class="panel-sub">Click any sniper row to focus the 2D tactical radar on their team &amp; top Operator map.</p>
+            </div>
+            <div class="seg-btns" id="circuit-filter-btns">
+              <button type="button" class="seg-btn is-active" data-circuit="all">All</button>
+              <button type="button" class="seg-btn" data-circuit="VCT Tier-1">VCT</button>
+              <button type="button" class="seg-btn" data-circuit="Game Changers">GC</button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="sniper-table">
+              <thead>
+                <tr>
+                  <th>Player</th>
+                  <th>Team</th>
+                  <th>Op</th>
+                  <th>Out / Mar</th>
+                  <th>DEF / ATK</th>
+                  <th>Top Map</th>
+                </tr>
+              </thead>
+              <tbody id="sniper-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="provenance-footer" id="provenance-footer"></footer>
+  </div>
+
+</body>
+</html>
