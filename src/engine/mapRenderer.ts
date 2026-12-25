@@ -130,7 +130,8 @@ export function renderTacticalMap(
     }
   }
 
-  // 2. 3D Cast Origin -> Estimated Landing Vector Arrows
+  // 2. 3D Cast Origin -> Estimated Landing Vector Arrows (collect pill labels to render on top!)
+  const deferredPills: { x: number; y: number; text: string; stroke: string }[] = [];
   if (layers.utilVectors) {
     const vecs =
       layers.roleFilter === "all"
@@ -138,7 +139,6 @@ export function renderTacticalMap(
         : bucket.utilVectors.filter((v) => v.role === layers.roleFilter);
     const maxV = Math.max(1, ...vecs.map((v) => v.count));
 
-    const placedLabels: { x: number; y: number }[] = [];
     for (const v of vecs.slice(0, 14)) {
       const [x1, y1] = toPx(v.cx, v.cy);
       const [x2, y2] = toPx(v.lx, v.ly);
@@ -174,27 +174,12 @@ export function renderTacticalMap(
       ctx.closePath();
       ctx.fill();
 
-      // Collision-free pill labels for top throws
-      if (v.count >= maxV * 0.48 && placedLabels.length < 5) {
+      if (v.count >= maxV * 0.48 && deferredPills.length < 5) {
         const lx = Math.max(ox + 54, Math.min(ox + boardSize - 54, x2));
         const ly = Math.max(oy + 30, Math.min(oy + boardSize - 14, y2 - 12));
-        const collides = placedLabels.some((p) => Math.abs(p.x - lx) < 92 && Math.abs(p.y - ly) < 22);
+        const collides = deferredPills.some((p) => Math.abs(p.x - lx) < 92 && Math.abs(p.y - ly) < 22);
         if (!collides) {
-          placedLabels.push({ x: lx, y: ly });
-          const txt = `${v.ability} (${v.count})`;
-          ctx.font = "700 10.5px system-ui, sans-serif";
-          const tw = ctx.measureText(txt).width + 12;
-          ctx.globalAlpha = 0.92;
-          ctx.fillStyle = "rgba(3, 12, 27, 0.88)";
-          ctx.strokeStyle = palette.stroke;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.roundRect(lx - tw / 2, ly - 11, tw, 17, 5);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = "#F8FAFC";
-          ctx.textAlign = "center";
-          ctx.fillText(txt, lx, ly + 1);
+          deferredPills.push({ x: lx, y: ly, text: `${v.ability} (${v.count})`, stroke: palette.stroke });
         }
       }
       ctx.restore();
@@ -264,6 +249,24 @@ export function renderTacticalMap(
       ctx.stroke();
       ctx.restore();
     }
+  }
+
+  // 5. Render collision-free utility pill labels strictly on top of Op rays & duels
+  for (const pill of deferredPills) {
+    ctx.save();
+    ctx.font = "700 10.5px system-ui, sans-serif";
+    const tw = ctx.measureText(pill.text).width + 12;
+    ctx.fillStyle = "rgba(3, 12, 27, 0.94)";
+    ctx.strokeStyle = pill.stroke;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(pill.x - tw / 2, pill.y - 11, tw, 17, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#F8FAFC";
+    ctx.textAlign = "center";
+    ctx.fillText(pill.text, pill.x, pill.y + 1);
+    ctx.restore();
   }
 
   // Hover Cell Highlight
