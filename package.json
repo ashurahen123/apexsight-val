@@ -1,0 +1,19 @@
+{
+  "name": "apexsight-val",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5176",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4176",
+    "test": "vitest run",
+    "etl:build": "node scripts/buildValSnapshot.mjs",
+    "etl:verify": "node scripts/verifyCompliance.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  }
+}
