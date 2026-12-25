@@ -93,8 +93,50 @@ export function renderTacticalMap(
   }
   ctx.setLineDash([]);
 
-  // Sector labels (Haven & Lotus are 3-site maps!)
+  // Sector labels & architectural tactical bomb-site floorplan pads (Haven & Lotus are 3-site maps!)
   const isThreeSite = mapMeta?.map === "haven" || mapMeta?.map === "lotus";
+  const drawSitePad = (fx: number, fy: number, fw: number, fh: number, tag: string) => {
+    const sx = ox + boardSize * fx;
+    const sy = oy + boardSize * fy;
+    const sw = boardSize * fw;
+    const sh = boardSize * fh;
+    ctx.save();
+    ctx.fillStyle = "rgba(0, 174, 239, 0.065)";
+    ctx.strokeStyle = "rgba(0, 229, 255, 0.24)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(sx, sy, sw, sh, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "rgba(125, 211, 252, 0.45)";
+    ctx.font = "800 10px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(tag, sx + sw / 2, sy + sh / 2 + 3);
+    ctx.restore();
+  };
+
+  // Stylized lane corridors & bomb-site blueprints
+  drawSitePad(0.08, 0.24, 0.2, 0.22, "SITE A ZONE");
+  if (isThreeSite) {
+    drawSitePad(0.4, 0.26, 0.2, 0.2, "SITE B ZONE");
+    drawSitePad(0.72, 0.24, 0.2, 0.22, "SITE C ZONE");
+  } else {
+    drawSitePad(0.4, 0.36, 0.2, 0.22, "MID CHOKE");
+    drawSitePad(0.72, 0.24, 0.2, 0.22, "SITE B ZONE");
+  }
+  // Spawn orientation bands
+  ctx.save();
+  ctx.fillStyle = "rgba(244, 63, 94, 0.045)";
+  ctx.fillRect(ox + 6, oy + boardSize * 0.84, boardSize - 12, boardSize * 0.13);
+  ctx.fillStyle = "rgba(16, 185, 129, 0.045)";
+  ctx.fillRect(ox + 6, oy + boardSize * 0.06, boardSize - 12, boardSize * 0.12);
+  ctx.font = "700 9.5px system-ui, sans-serif";
+  ctx.fillStyle = "rgba(148, 163, 184, 0.45)";
+  ctx.textAlign = "left";
+  ctx.fillText("NORTH / DEFENDER ANCHOR BAND", ox + 12, oy + boardSize * 0.12);
+  ctx.fillText("SOUTH / ATTACKER APPROACH BAND", ox + 12, oy + boardSize * 0.92);
+  ctx.restore();
+
   ctx.font = "700 11px system-ui, sans-serif";
   ctx.fillStyle = "rgba(148, 163, 184, 0.72)";
   ctx.textAlign = "center";

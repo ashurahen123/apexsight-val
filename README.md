@@ -1,5 +1,7 @@
 # ApexSight VAL — Cloud9 VALORANT & Game Changers Tactical Utility & Operator Scout
 
+![ApexSight VAL Scout Key Visual](./public/hero-cover.png)
+
 **Sky's The Limit 2026: Cloud9 × JetBrains Hackathon — Category 1 (VALORANT & Game Changers)**
 
 - **Live Zero-Setup HTTPS Demo**: https://ashurahen123.github.io/apexsight-val/
